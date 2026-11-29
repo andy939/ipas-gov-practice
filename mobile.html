@@ -82,6 +82,8 @@ nav button.on{color:var(--accent);font-weight:700}
 .item .t{flex:1}.item small{display:block;color:var(--ink3);font-size:calc(12.5px*var(--fs))}
 .item em{font-style:normal;font-weight:700;color:var(--accent)}
 .hide{display:none!important}
+.figs{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 8px}
+.figs img{max-width:none;width:640px;height:auto;display:block;margin:6px 0;border:1px solid var(--line);border-radius:6px;background:#fff}
 </style></head><body>
 <header><h1 id="ttl">考試練習</h1><button id="fsBtn" aria-label="調整字體大小" style="border:0;border-radius:8px;background:#fff;color:var(--accent);font-weight:700;padding:6px 10px;font-size:15px">字</button><select id="subjSel" aria-label="科目"></select><div id="timer" class="hide">00:00</div></header>
 <main id="app"></main>
@@ -91,7 +93,15 @@ nav button.on{color:var(--accent);font-weight:700}
 <script src="題庫/比重與範圍.js" onerror="loadErr(this)"></script>
 <script src="題庫/程式入門.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_人工智慧技術應用與規劃.js" onerror="loadErr(this)"></script>
-<script src="題庫/L21_初級真題.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_人工智慧基礎概論.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_人工智慧基礎概論_追加.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_生成式AI應用與規劃.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_生成式AI應用與規劃_追加.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_機器學習技術與應用.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_機器學習技術與應用_追加.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_擴充題庫.js" onerror="loadErr(this)"></script>
 <script src="題庫/L22_擴充題庫.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_人工智慧技術應用與規劃_追加.js" onerror="loadErr(this)"></script>
@@ -104,12 +114,18 @@ const loadErrs=[];function loadErr(el){loadErrs.push(el.getAttribute('src'))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich=s=>String(s==null?'':s).split('```').map((seg,i)=>i%2?`<pre class="code">${esc(seg.replace(/^[A-Za-z]*\n/,'').replace(/\n+$/,''))}</pre>`:esc(seg)).join('');
+const FIGHINT='可左右滑動，點圖開大圖';
+const imgH=a=>a&&a.length?`<div class="figs"><div class="muted">附圖（${FIGHINT}）</div>${a.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" loading="lazy" alt="附圖"></a>`).join('')}</div>`:'';
+const ctxH=q=>(q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:'')+imgH(q.ctximgs);
 const SUB={
- L21:{name:'科目一｜人工智慧技術應用與規劃',short:'iPAS 科目一',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
- L22:{name:'科目二｜大數據處理分析與應用',short:'iPAS 科目二',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L11:{name:'初級 科目一｜人工智慧基礎概論',short:'初級 科目一',exam:'iPAS AI應用規劃師（初級）',min:75,n:50,pass:70,lbl:['A','B','C','D']},
+ L12:{name:'初級 科目二｜生成式AI應用與規劃',short:'初級 科目二',exam:'iPAS AI應用規劃師（初級）',min:75,n:50,pass:70,lbl:['A','B','C','D']},
+ L21:{name:'中級 科目一｜人工智慧技術應用與規劃',short:'中級 科目一',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L22:{name:'中級 科目二｜大數據處理分析與應用',short:'中級 科目二',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L23:{name:'中級 科目三｜機器學習技術與應用',short:'中級 科目三',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
  GOV:{name:'公務AI共通核心能力認證',short:'公務AI',exam:'公務AI共通核心能力認證',min:60,n:50,pass:0,lbl:['1','2','3','4']}
 };
-const ORDER=['L21','L22','GOV'];
+const ORDER=['L11','L12','L21','L22','L23','GOV'];
 
 /* ---------- 儲存：與桌機版共用同一個 key（同一台手機／瀏覽器內進度互通） ---------- */
 let memD=null;
@@ -118,7 +134,7 @@ let DB=loadDB();if(!DB.stats)DB.stats={};if(!DB.hist)DB.hist=[];if(!DB.ui)DB.ui=
 function save(){try{localStorage.setItem('kp_v1',JSON.stringify(DB))}catch(e){memD=DB}}
 
 /* ---------- 題庫 ---------- */
-const bank={L21:[],L22:[],GOV:[]},byId={},seenId=new Set(),problems=[];
+const bank={L11:[],L12:[],L21:[],L22:[],L23:[],GOV:[]},byId={},seenId=new Set(),problems=[];
 (window.BANK||[]).forEach(q=>{
  const bad=!q||!q.id||seenId.has(q.id)||!SUB[q.subj]||!Array.isArray(q.o)||q.o.length!==4||q.o.some(x=>!String(x).trim())||![1,2,3,4].includes(q.a)||!q.q;
  if(bad){problems.push(q&&q.id);return}
@@ -127,7 +143,7 @@ const bank={L21:[],L22:[],GOV:[]},byId={},seenId=new Set(),problems=[];
 });
 const poolOf=s=>bank[s].filter(q=>!q.skip);
 const srcType=q=>q.level==='初級'?'initial':(q.official?'official':'added');
-const SRC_LABEL=s=>s==='GOV'?{official:'官方樣題',initial:'初級真題',added:'加強練習／追加'}:{official:'中級真題',initial:'初級真題',added:'擴充／追加'};
+const SRC_LABEL=s=>s==='GOV'?{official:'官方樣題',initial:'初級真題',added:'加強練習／追加'}:{official:'考古題版（'+(s==='L11'||s==='L12'?'初級':'中級')+'真題）',initial:'初級真題',added:'進階補充版'};
 const skey=q=>q.subj==='GOV'?(q.code||'?'):(q.code?String(q.code).slice(0,4):'?');
 const WT=window.WEIGHTS||{},CN=window.CODENAME||{};
 const st=id=>DB.stats[id]||(DB.stats[id]={s:0,c:0,k:0,t:0});
@@ -137,7 +153,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())};
 const lbl=(s,i)=>SUB[s].lbl[i];
-const fullQ=q=>(q.ctx?q.ctx+'\n\n':'')+q.q;
+const fullQ=q=>(q.ctx?q.ctx+'\n\n':'')+q.q+((q.imgs||q.ctximgs)?'\n［本題有附圖，請看練習網頁］':'');
 
 function drawIds(s,pool,n,prefer,weighted,codeMode){
  const sc=q=>(DB.stats[q.id]&&DB.stats[q.id].s)||0;
@@ -267,7 +283,7 @@ function renderRun(){
  $('app').innerHTML=`<div class="muted" style="display:flex;justify-content:space-between"><span>第 ${qi+1} / ${Q.length} 題${ex.practice?'（練習）':''}</span><span>已作答 ${done}</span></div>
  <div class="bar" style="margin:6px 0 10px"><i style="width:${(qi+1)/Q.length*100}%"></i></div>
  <div class="card"><div><span class="tag ${q.official?'':'add'}">${esc(q.src||'')}</span><span class="tag">${esc(q.topic||'')}</span></div>
- ${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${rich(q.q)}</div>${opts}${res}</div>`;
+ ${ctxH(q)}<div class="q">${rich(q.q)}</div>${imgH(q.imgs)}${opts}${res}</div>`;
  const bar=document.createElement('div');bar.className='qbar';bar.id='qbar';
  bar.innerHTML=`<button class="btn" data-act="prev" ${qi==0?'disabled':''}>‹ 上一題</button><button class="btn" data-act="sheet" style="flex:0 0 76px">題號</button><button class="btn pri" data-act="${last?'finish':'next'}">${last?(ex.practice?'結束':'交卷'):'下一題 ›'}</button>`;
  const old=$('qbar');if(old)old.remove();document.body.appendChild(bar);
@@ -307,7 +323,7 @@ const bar2=document.getElementById('modal');
 function reviewCard(q,i,p){
  const opts=q.o.map((o,k)=>`<div class="opt ${k+1===q.a?'right':(k+1===p?'wrong':'')}"><b>${lbl(q.subj,k)}</b><span>${rich(o)}</span></div>`).join('');
  const res=!p?`<div class="res ng">未作答，正確答案：(${lbl(q.subj,q.a-1)})</div>`:p===q.a?`<div class="res ok">✔ 答對</div>`:`<div class="res ng">✘ 你選 (${lbl(q.subj,p-1)})，正確答案：(${lbl(q.subj,q.a-1)})</div>`;
- return `<div class="card"><div><span class="tag">第 ${i+1} 題</span><span class="tag ${q.official?'':'add'}">${esc(q.src||'')}</span></div>${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${rich(q.q)}</div>${opts}${res}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`;
+ return `<div class="card"><div><span class="tag">第 ${i+1} 題</span><span class="tag ${q.official?'':'add'}">${esc(q.src||'')}</span></div>${ctxH(q)}<div class="q">${rich(q.q)}</div>${imgH(q.imgs)}${opts}${res}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`;
 }
 function renderResult(){
  const Q=qsOf(),r=ex.res,S=SUB[subj];
@@ -329,7 +345,7 @@ function renderWrong(){
  $('app').innerHTML=`<div class="card"><h2>錯題本：${L.length} 題</h2><div class="muted">答錯過的題目會進來；之後連續答對 2 次就自動移出。</div>
  <button class="btn pri" data-act="wrongPractice" ${usable.length?'':'disabled'}>練習錯題（立即對答案，最多 30 題）</button></div>`+
  (L.length?L.slice(0,30).map(q=>{const opts=q.o.map((o,k)=>`<div class="opt ${k+1===q.a?'right':''}"><b>${lbl(q.subj,k)}</b><span>${rich(o)}</span></div>`).join('');
-  return `<div class="card"><span class="tag">${esc(q.topic||'')}</span>${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${rich(q.q)}</div>${opts}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`}).join(''):'<div class="card muted">目前沒有錯題。</div>');
+  return `<div class="card"><span class="tag">${esc(q.topic||'')}</span>${ctxH(q)}<div class="q">${rich(q.q)}</div>${imgH(q.imgs)}${opts}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`}).join(''):'<div class="card muted">目前沒有錯題。</div>');
 }
 
 /* ---------- 評鑑項目 ---------- */

@@ -71,6 +71,7 @@ th{color:var(--ink3);font-weight:600}
 .note{background:var(--warn-soft);color:var(--warn);padding:6px 10px;border-radius:6px;font-size:13px;margin:6px 0}
 .err{background:var(--bad-soft);color:var(--bad);padding:6px 10px;border-radius:6px;font-size:13px;margin:6px 0}
 @media (max-width:700px){header small{display:none}.subj button,.tabs button{min-width:90px;font-size:13px}}
+.figs img{max-width:100%;height:auto;display:block;margin:6px 0;border:1px solid var(--line);border-radius:6px;background:#fff}
 </style></head><body>
 <header><h1 id="ttl">考試練習平台</h1><small id="sub"></small><div id="timer" class="hide">00:00</div></header>
 <div class="wrap">
@@ -82,7 +83,15 @@ th{color:var(--ink3);font-weight:600}
 <script src="題庫/比重與範圍.js" onerror="loadErr(this)"></script>
 <script src="題庫/程式入門.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_人工智慧技術應用與規劃.js" onerror="loadErr(this)"></script>
-<script src="題庫/L21_初級真題.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_人工智慧基礎概論.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L11_人工智慧基礎概論_追加.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_生成式AI應用與規劃.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L12_生成式AI應用與規劃_追加.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_機器學習技術與應用.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_擴充題庫.js" onerror="loadErr(this)"></script>
+<script src="題庫/L23_機器學習技術與應用_追加.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_擴充題庫.js" onerror="loadErr(this)"></script>
 <script src="題庫/L22_擴充題庫.js" onerror="loadErr(this)"></script>
 <script src="題庫/L21_人工智慧技術應用與規劃_追加.js" onerror="loadErr(this)"></script>
@@ -97,11 +106,14 @@ const loadErrs=[];function loadErr(el){loadErrs.push(el.getAttribute('src'))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUB={
- L21:{name:'科目一｜人工智慧技術應用與規劃',short:'iPAS科目一',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
- L22:{name:'科目二｜大數據處理分析與應用',short:'iPAS科目二',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L11:{name:'初級 科目一｜人工智慧基礎概論',short:'初級科目一',exam:'iPAS AI應用規劃師（初級）',min:75,n:50,pass:70,lbl:['A','B','C','D']},
+ L12:{name:'初級 科目二｜生成式AI應用與規劃',short:'初級科目二',exam:'iPAS AI應用規劃師（初級）',min:75,n:50,pass:70,lbl:['A','B','C','D']},
+ L21:{name:'中級 科目一｜人工智慧技術應用與規劃',short:'中級科目一',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L22:{name:'中級 科目二｜大數據處理分析與應用',short:'中級科目二',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
+ L23:{name:'中級 科目三｜機器學習技術與應用',short:'中級科目三',exam:'iPAS AI應用規劃師（中級）',min:90,n:50,pass:70,lbl:['A','B','C','D']},
  GOV:{name:'公務AI共通核心能力認證',short:'公務AI',exam:'公務AI共通核心能力認證',min:60,n:50,pass:0,lbl:['1','2','3','4']}
 };
-const ORDER=['L21','L22','GOV'];
+const ORDER=['L11','L12','L21','L22','L23','GOV'];
 const PER=5;
 
 /* ---------- 儲存（localStorage 失敗時退回記憶體） ---------- */
@@ -112,7 +124,7 @@ if(!DB.stats)DB.stats={};if(!DB.hist)DB.hist=[];if(!DB.ui)DB.ui={};
 function save(){try{localStorage.setItem('kp_v1',JSON.stringify(DB))}catch(e){memD=DB}}
 
 /* ---------- 題庫整理與檢查 ---------- */
-const bank={L21:[],L22:[],GOV:[]},problems=[],seenId=new Set(),byId={};
+const bank={L11:[],L12:[],L21:[],L22:[],L23:[],GOV:[]},problems=[],seenId=new Set(),byId={};
 (window.BANK||[]).forEach(q=>{
  const why=[];
  if(!q||!q.id)why.push('缺 id');else if(seenId.has(q.id))why.push('id 重複');
@@ -174,7 +186,7 @@ function drawIds(s,pool,n,prefer,weighted,codeMode){
 const poolOf=s=>bank[s].filter(q=>!q.skip);
 /* 題目來源類型：official＝中級真題（GOV＝官方樣題）、initial＝初級真題、added＝擴充／追加／非官方 */
 const srcType=q=>q.level==='初級'?'initial':(q.official?'official':'added');
-const SRC_LABEL=s=>s==='GOV'?{official:'官方樣題',initial:'初級真題',added:'加強練習／追加'}:s==='L21'?{official:'中級真題',initial:'初級真題',added:'擴充／追加'}:{official:'中級真題',initial:'初級真題',added:'擴充／追加'};
+const SRC_LABEL=s=>s==='GOV'?{official:'官方樣題',initial:'初級真題',added:'加強練習／追加'}:{official:'考古題版（'+(s==='L11'||s==='L12'?'初級':'中級')+'真題）',initial:'初級真題',added:'進階補充版'};
 const srcOptions=(s,cur)=>{const L=SRC_LABEL(s),has=t=>bank[s].some(q=>srcType(q)===t);return [['all','全部']].concat(['official','initial','added'].filter(has).map(t=>[t,L[t]])).map(([k,n])=>`<option value="${k}" ${cur===k?'selected':''}>${n}</option>`).join('')};
 const srcCounts=s=>{const L=SRC_LABEL(s),c={official:0,initial:0,added:0};bank[s].forEach(q=>c[srcType(q)]++);return ['official','initial','added'].filter(t=>c[t]).map(t=>`${L[t]} ${c[t]} 題`).join('・')};
 
@@ -189,9 +201,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())};
 const lbl=(s,i)=>SUB[s].lbl[i];
-const fullQ=q=>(q.ctx?q.ctx+'\n\n':'')+q.q;
+const fullQ=q=>(q.ctx?q.ctx+'\n\n':'')+q.q+((q.imgs||q.ctximgs)?'\n［本題有附圖，請看練習網頁］':'');
 /* 文字中的 ```程式碼``` 轉成等寬字型區塊 */
 const rich=s=>String(s==null?'':s).split('```').map((seg,i)=>i%2?`<pre class="code">${esc(seg.replace(/^[A-Za-z]*\n/,'').replace(/\n+$/,''))}</pre>`:esc(seg)).join('');
+const FIGHINT='點圖開大圖';
+const imgH=a=>a&&a.length?`<div class="figs"><div class="muted">附圖（${FIGHINT}）</div>${a.map(s=>`<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" loading="lazy" alt="附圖"></a>`).join('')}</div>`:'';
+const ctxH=q=>(q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:'')+imgH(q.ctximgs);
 
 /* ---------- 版面骨架 ---------- */
 function renderTop(){
@@ -292,7 +307,7 @@ function qCard(q,i){
   return `<label class="${c}"><input type="radio" name="q_${esc(q.id)}" data-q="${esc(q.id)}" value="${k+1}" ${p===k+1?'checked':''} ${lock?'disabled':''}><span>(${lbl(subj,k)}) ${rich(o)}</span></label>`}).join('');
  let res='';
  if(lock){res=p===q.a?`<div class="res ok">✔ 答對</div>`:`<div class="res ng">✘ 答錯，正確答案：(${lbl(subj,q.a-1)})</div>`;if(q.e)res+=`<div class="exp">解析：${rich(q.e)}</div>`}
- return `<div class="card" id="c${i}">${metaOf(q,i)}${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${i+1}. ${rich(q.q)}</div><div class="opts">${opts}</div>${res}</div>`;
+ return `<div class="card" id="c${i}">${metaOf(q,i)}${ctxH(q)}<div class="q">${i+1}. ${rich(q.q)}</div>${imgH(q.imgs)}<div class="opts">${opts}</div>${res}</div>`;
 }
 function pickAns(id,v){
  if(!ex||ex.done)return;const q=byId[id];
@@ -337,7 +352,7 @@ function renderResult(){
 function reviewCard(q,i,p){
  const opts=q.o.map((o,k)=>`<div class="opt lock ${k+1===q.a?'right':(k+1===p?'wrong':'')}"><span>(${lbl(subj,k)}) ${rich(o)}</span></div>`).join('');
  const res=!p?`<div class="res ng">未作答，正確答案：(${lbl(subj,q.a-1)})</div>`:p===q.a?`<div class="res ok">✔ 答對</div>`:`<div class="res ng">✘ 你選 (${lbl(subj,p-1)})，正確答案：(${lbl(subj,q.a-1)})</div>`;
- return `<div class="card" id="r${i}">${metaOf(q,i)}${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${i+1}. ${rich(q.q)}</div><div class="opts">${opts}</div>${res}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`;
+ return `<div class="card" id="r${i}">${metaOf(q,i)}${ctxH(q)}<div class="q">${i+1}. ${rich(q.q)}</div>${imgH(q.imgs)}<div class="opts">${opts}</div>${res}${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}</div>`;
 }
 
 /* ---------- 錯題本 ---------- */
@@ -355,7 +370,7 @@ function bankCard(q,i,withClear){
  const x=DB.stats[q.id];
  const opts=q.o.map((o,k)=>`<div class="opt lock ${k+1===q.a?'right':''}"><span>(${lbl(q.subj,k)}) ${rich(o)}</span></div>`).join('');
  return `<div class="card"><div class="meta"><span class="tag ${q.official?'':'add'}">${esc(q.src||'')}</span><span class="tag">${esc(q.topic||'')}</span>${q.skip?`<span class="tag skip">${esc(q.skip)}</span>`:''}<span>作答 ${x?x.s:0} 次・答對 ${x?x.c:0} 次</span></div>
- ${q.ctx?`<div class="ctx">${rich(q.ctx)}</div>`:''}<div class="q">${rich(q.q)}</div><div class="opts">${opts}</div><div class="res ok">正確答案：(${lbl(q.subj,q.a-1)})</div>${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}
+ ${ctxH(q)}<div class="q">${rich(q.q)}</div>${imgH(q.imgs)}<div class="opts">${opts}</div><div class="res ok">正確答案：(${lbl(q.subj,q.a-1)})</div>${q.e?`<div class="exp">解析：${rich(q.e)}</div>`:''}
  ${withClear?`<button class="btn sm" style="margin-top:6px" data-act="clearWrong" data-id="${esc(q.id)}">移出錯題本</button>`:''}</div>`;
 }
 function renderBank(){
@@ -385,7 +400,7 @@ function renderHist(){
  const tyL=SRC_LABEL(subj);
  const tyHtml=Object.keys(tyAgg).filter(t=>tyAgg[t].s).length>1?`<div class="card"><b>各來源答對率（校準用）</b><div class="muted">${['official','initial','added'].filter(t=>tyAgg[t].s).map(t=>`${esc(tyL[t])} ${Math.round(tyAgg[t].c/tyAgg[t].s*100)}%（${tyAgg[t].s} 題次）`).join('｜')}</div><div class="muted">擴充／追加題由 AI 撰寫，部分題目的正解選項偏長，可能讓你更容易猜中；若擴充題答對率明顯高於真題，請以真題成績為準。</div></div>`:'';
  const SC=(window.SCOPE||{})[subj]||[],gov=subj==='GOV';
- const scopeHtml=SC.length?`<div class="card"><b>評鑑範圍 × 真題比重 × 題庫涵蓋</b><table><tr><th>${gov?'次層面':'代碼'}</th><th>項目</th><th>真題題數${gov?'（官方樣題50）':'（兩卷合計）'}</th>${gov?'':'<th>學習指引頁數</th>'}<th>題庫題數</th><th>我的答對率</th></tr>${SC.map(r=>{const qs=bank[subj].filter(q=>q.code===r.code);let s=0,c=0;qs.forEach(q=>{const x=DB.stats[q.id];if(x){s+=x.s;c+=x.c}});return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${(r.e1||0)+(r.e2||0)}</td>${gov?'':`<td>${r.guide}</td>`}<td>${qs.length}</td><td>${s?Math.round(c/s*100)+'%':'-'}</td></tr>`}).join('')}</table><div class="muted" style="margin-top:6px">${esc((window.WEIGHT_NOTE||{})[subj]||'')}</div></div>`:'';
+ const scopeHtml=SC.length?`<div class="card"><b>評鑑範圍 × 真題比重 × 題庫涵蓋</b><table><tr><th>${gov?'次層面':'代碼'}</th><th>項目</th><th>真題題數${gov?'（官方樣題50）':'（各卷合計）'}</th>${gov?'':'<th>學習指引頁數</th>'}<th>題庫題數</th><th>我的答對率</th></tr>${SC.map(r=>{const qs=bank[subj].filter(q=>q.code===r.code);let s=0,c=0;qs.forEach(q=>{const x=DB.stats[q.id];if(x){s+=x.s;c+=x.c}});return `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${(r.e1||0)+(r.e2||0)}</td>${gov?'':`<td>${r.guide==null?'-':r.guide}</td>`}<td>${qs.length}</td><td>${s?Math.round(c/s*100)+'%':'-'}</td></tr>`}).join('')}</table><div class="muted" style="margin-top:6px">${esc((window.WEIGHT_NOTE||{})[subj]||'')}</div></div>`:'';
  $('main').innerHTML=`<div class="card"><b>${esc(S.name)}</b><div class="muted">模擬考 ${exm.length} 次・最高 ${best} 分・平均 ${avg} 分${S.pass?`・及格 ${pass} 次`:''}｜已做過 ${done} / ${bank[subj].length} 題</div></div>
  ${tyHtml}
  ${scopeHtml}
